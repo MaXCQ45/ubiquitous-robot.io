@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>文章 · 音乐平台</title>
+<style>
+  /* ===== 三色极简：纯蓝背景 / 纯白控件 / 纯绿文字 ===== */
+  :root{
+    --blue:#000000;
+    --white:#FFFFFF;
+    --green:#22C55E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--blue);
+    color:var(--green);
+    font-family:Arial,"Microsoft YaHei",system-ui,sans-serif;
+    min-height:100vh;
+    padding:18px;
+  }
+  .wrap{max-width:1200px;margin:0 auto;}
+
+  /* ---------- 所有容器：纯白底 + 绿边 ---------- */
+  .topbar,.panel,.date-bar,.card,.hist-item,.auth-item,.modal{
+    background:var(--white);
+    border:1px solid var(--green);
+    border-radius:4px;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
+    padding:14px 18px;margin-bottom:14px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:42px;height:42px;border-radius:4px;display:grid;place-items:center;
+    font-size:22px;background:var(--white);color:var(--green);
+    border:1px solid var(--green);
+  }
+  .brand h1{margin:0;font-size:18px;color:var(--green);}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--green);}
+  .account{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+  .who{font-size:13px;color:var(--green);}
+  .who b{font-weight:700;}
+  .login-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+
+  /* ---------- 表单控件 ---------- */
+  input,textarea,select{
+    background:var(--white);
+    border:1px solid var(--green);
+    color:var(--green);
+    border-radius:4px;
+    padding:8px 10px;
+    font-size:14px;
+    font-family:inherit;
+    outline:none;
+  }
+  input::placeholder,textarea::placeholder{color:#00CC00;opacity:1;}
+  input:focus,textarea:focus,select:focus{border:2px solid var(--green);}
+  #idInput{width:220px;}
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    background:var(--white);
+    color:var(--green);
+    border:1px solid var(--green);
+    border-radius:4px;
+    padding:8px 14px;
+    font-size:14px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn:hover{background:var(--green);color:var(--blue);}
+  .btn.primary{border-width:2px;font-weight:700;}
+  .btn.danger{border-width:2px;font-weight:700;}
+  .btn.small{padding:4px 10px;font-size:12px;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn:disabled:hover{background:var(--white);color:var(--green);}
+
+  /* ---------- 徽章 ---------- */
+  .badge{
+    display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;
+    font-weight:700;margin-left:6px;vertical-align:middle;
+    background:var(--white);color:var(--green);border:1px solid var(--green);
+  }
+
+  /* ---------- 日期栏 ---------- */
+  .date-bar{
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    padding:10px 16px;font-size:13px;color:var(--green);margin-bottom:14px;
+  }
+  .date-bar b{font-weight:700;}
+  .date-bar .right{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  .countdown{font-weight:700;}
+
+  /* ---------- 布局 ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start;}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;}
+    .account{align-items:flex-start;width:100%;}
+    .login-row{justify-content:flex-start;}
+    #idInput{flex:1;min-width:150px;}
+  }
+  .panel{padding:16px;margin-bottom:14px;}
+  .panel h2{
+    margin:0 0 12px;font-size:15px;font-weight:700;color:var(--green);
+    border-bottom:1px solid var(--green);padding-bottom:8px;
+  }
+  .count{font-size:12px;font-weight:400;}
+
+  /* ---------- 发布表单 ---------- */
+  .form-row{display:flex;flex-direction:column;gap:10px;}
+  .form-row input,.form-row textarea,.form-row select{width:100%;}
+  .form-row textarea{min-height:92px;resize:vertical;line-height:1.6;}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tip{color:var(--green);font-size:13px;line-height:1.8;}
+  .tip b{font-weight:700;}
+
+  /* ---------- 文章卡片 ---------- */
+  .article-list{display:flex;flex-direction:column;gap:10px;}
+  .card{padding:12px 14px;border-left:4px solid var(--green);}
+  .card.locked{border-left:4px double var(--green);}
+  .card-head{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    font-size:12px;color:var(--green);margin-bottom:6px;
+  }
+  .no{font-weight:700;border:1px solid var(--green);padding:1px 7px;border-radius:4px;}
+  .publisher b{font-weight:700;}
+  .vis{font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--green);}
+  .time{margin-left:auto;font-size:11px;}
+  .card h3{margin:0 0 4px;font-size:16px;display:inline;color:var(--green);}
+  .new-tag{
+    display:inline-block;margin-left:8px;font-size:10px;font-weight:700;padding:1px 7px;
+    border-radius:4px;border:1px solid var(--green);vertical-align:middle;
+  }
+  .card-preview{font-size:13px;margin-top:6px;}
+  .card-body{
+    max-height:0;overflow:hidden;
+    font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word;
+  }
+  .card.expanded .card-body{max-height:1800px;margin-top:8px;}
+  .card.expanded .card-preview{display:none;}
+  .card-actions{margin-top:10px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+  .empty{font-size:13px;text-align:center;padding:24px 0;color:var(--green);}
+
+  /* ---------- 音乐 ---------- */
+  .music-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .file-btn{
+    border:1px solid var(--green);border-radius:4px;padding:8px 14px;font-size:14px;
+    cursor:pointer;background:var(--white);color:var(--green);
+  }
+  .file-btn:hover{background:var(--green);color:var(--blue);}
+  .music-status{font-size:12px;min-height:18px;margin-bottom:10px;word-break:break-all;}
+  audio{width:100%;height:36px;margin-top:4px;}
+  .vol-row{display:flex;align-items:center;gap:10px;font-size:12px;margin-top:12px;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;height:4px;
+    background:var(--green);flex:1;padding:0;border:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:2px;
+    background:var(--white);border:1px solid var(--green);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:2px;background:var(--white);
+    border:1px solid var(--green);cursor:pointer;
+  }
+
+  /* ---------- 历史 ---------- */
+  .hist-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;}
+  .hist-item{padding:8px 12px;font-size:13px;line-height:1.6;}
+  .hist-item .t{font-weight:700;}
+  .hist-item .m{font-size:11px;margin-top:2px;}
+  .hist-item .m span{margin-right:10px;}
+
+  /* ---------- 权限管理 ---------- */
+  .auth-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .auth-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:8px 12px;font-size:13px;flex-wrap:wrap;
+  }
+  .hint{font-size:12px;line-height:1.8;}
+
+  /* ---------- 信息弹窗 ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;
+    background:rgba(0,0,255,.92);
+  }
+  .overlay[hidden]{display:none;}
+  .modal{
+    width:min(460px,100%);max-height:92vh;overflow:auto;
+    padding:24px;
+  }
+  .modal h2{margin:0 0 6px;font-size:19px;color:var(--green);}
+  .modal-sub{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--green);}
+  .m-form{display:flex;flex-direction:column;gap:12px;}
+  .m-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--green);}
+  .m-form input,.m-form select{width:100%;}
+  .m-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .privacy{
+    font-size:12px;line-height:1.7;color:var(--green);
+    border:1px solid var(--green);border-radius:4px;padding:9px 11px;
+  }
+  .m-error{font-size:12.5px;min-height:16px;line-height:1.6;color:var(--green);font-weight:700;}
+  .m-submit{width:100%;padding:11px;font-size:15px;border-width:2px;font-weight:700;}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:30px;transform:translateX(-50%);
+    background:var(--white);color:var(--green);border:2px solid var(--green);
+    padding:10px 18px;border-radius:4px;font-size:14px;
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:999;max-width:88vw;
+  }
+  #toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ================= 进入网站信息弹窗 ================= -->
+<div id="profileOverlay" class="overlay" hidden>
+  <div class="modal">
+    <h2>👋 欢迎，先填一下信息</h2>
+    <p class="modal-sub">
+      每次进入平台都需要确认你的信息。填写后仅保存在<strong>你自己的浏览器本地</strong>，用于识别身份与权限。
+    </p>
+    <div class="m-form">
+      <label>你的编号 *
+        <input id="pId" type="text" maxlength="32" placeholder="数字 / 字母，3-32 位">
+      </label>
+      <label>真实姓名 *
+        <input id="pName" type="text" maxlength="20" placeholder="请输入真实姓名">
+      </label>
+      <div class="m-row">
+        <label>年龄 *
+          <input id="pAge" type="number" min="1" max="120" placeholder="如 20">
+        </label>
+        <label>性别 *
+          <select id="pGender">
+            <option value="">请选择</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+            <option value="其他">其他</option>
+            <option value="不愿透露">不愿透露</option>
+          </select>
+        </label>
+      </div>
+      <div class="privacy">
+        🔒 隐私承诺：你填写的编号、姓名、年龄、性别<strong>只保存在本机浏览器（localStorage）</strong>，
+        不会上传服务器、不会共享给他人、不会泄露。清除浏览器数据即可彻底删除。
+      </div>
+      <div id="pError" class="m-error"></div>
+      <button id="pSubmit" class="btn primary m-submit">进入平台</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">♪</div>
+      <div>
+        <h1>文章 · 音乐平台</h1>
+        <p>编号登录 · 权限发布 · 每日刷新 · 阅读历史</p>
+      </div>
+    </div>
+    <div class="account">
+      <div class="who">
+        当前身份：<b id="curUserName">游客</b>
+        <span id="roleBadge" class="badge">游客</span>
+      </div>
+      <div class="login-row">
+        <input id="idInput" type="text" placeholder="输入编号，如 15639713020" maxlength="32">
+        <button id="loginBtn" class="btn primary">登录 / 切换</button>
+        <button id="logoutBtn" class="btn">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 北京时间 / 刷新倒计时 ================= -->
+  <div class="date-bar">
+    <div>
+      北京时间 <b id="bjDate">--</b> · <b id="bjClock">--:--:--</b>
+    </div>
+    <div class="right">
+      <span>距今日刷新 <span class="countdown" id="countdown">--:--:--</span></span>
+      <span>每天 00:00 自动刷新</span>
+    </div>
+  </div>
+
+  <main class="layout">
+    <!-- ================= 左栏 ================= -->
+    <section>
+      <!-- 发布 -->
+      <div id="publishPanel" class="panel" hidden>
+        <h2>刊登文章</h2>
+        <div class="form-row">
+          <input id="artTitle" type="text" placeholder="文章标题" maxlength="80">
+          <textarea id="artContent" placeholder="文章正文……"></textarea>
+          <div class="form-foot">
+            <select id="artVisibility">
+              <option value="public">公开 —— 所有人可见</option>
+              <option value="admin">受限 —— 仅最高管理员可见</option>
+            </select>
+            <button id="publishBtn" class="btn primary">发布文章</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="publishTip" class="panel tip"></div>
+
+      <!-- 文章列表 -->
+      <div class="panel">
+        <h2>文章列表 <span id="artCount" class="count"></span></h2>
+        <div id="articleList" class="article-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= 右栏 ================= -->
+    <aside>
+      <!-- 音乐 -->
+      <div class="panel">
+        <h2>音乐播放</h2>
+        <div class="music-controls">
+          <button id="btnDefault" class="btn primary">▶ 默认音乐</button>
+          <label class="file-btn">
+            选择本地音乐
+            <input id="fileInput" type="file" accept="audio/*" hidden>
+          </label>
+          <button id="btnStop" class="btn">■ 停止</button>
+        </div>
+        <div id="musicStatus" class="music-status">未播放</div>
+        <audio id="fileAudio" controls hidden></audio>
+        <div class="vol-row">
+          <span>音量</span>
+          <input id="volRange" type="range" min="0" max="100" value="60">
+          <span id="volVal">60</span>
+        </div>
+      </div>
+
+      <!-- 阅读历史 -->
+      <div class="panel">
+        <h2>阅读历史 <span id="histCount" class="count"></span></h2>
+        <div id="histList" class="hist-list"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px">
+          <button id="clearHistBtn" class="btn danger small">清空历史</button>
+        </div>
+      </div>
+
+      <!-- 权限管理 -->
+      <div id="adminPanel" class="panel" hidden>
+        <h2>权限管理</h2>
+        <p class="hint" style="margin-top:-4px">
+          最高管理员编号：<b>15639713020</b><br>
+          被授权的用户方可刊登文章。
+        </p>
+        <div class="form-row" style="margin-top:10px">
+          <input id="authInput" type="text" placeholder="输入要授权的用户编号" maxlength="32">
+          <button id="authBtn" class="btn primary">授权该编号</button>
+        </div>
+        <div id="authList" class="auth-list"></div>
+
+        <!-- 管理员登录平台 -->
+        <div style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;
+                      font-size:12px;margin-bottom:8px">
+            <span>管理员登录平台（最多 2 个）</span>
+            <span id="platformCount" class="count"></span>
+          </div>
+          <div id="platformList" class="auth-list" style="margin-top:0"></div>
+          <p class="hint" style="margin:8px 0 0">
+            注：平台记录保存在本机浏览器；跨设备统计需服务端支持。
+          </p>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   常量 / 工具
+   ========================================================= */
+const SUPER_ADMIN_ID = '15639713020';
+const MAX_ADMIN_PLATFORMS = 2;
+const KEY_DATA = 'amp_data_v1';
+const KEY_USER = 'amp_user_v1';
+const KEY_READ = 'amp_read_v1';
+const KEY_HIST = 'amp_hist_v1';
+const KEY_PROFILES = 'amp_profiles_v1';
+const KEY_LAST_PROFILE = 'amp_last_profile_v1';
+const KEY_PLATFORM_ID = 'amp_platform_id_v1';
+const KEY_PLATFORMS = 'amp_admin_platforms_v1';
+const BJ_OFFSET = 8 * 3600 * 1000;
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- 北京时间 ---------- */
+function bjParts(d = new Date()){
+  const t = new Date(d.getTime() + BJ_OFFSET);
+  return {
+    y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(),
+    hh: t.getUTCHours(), mm: t.getUTCMinutes(), ss: t.getUTCSeconds(),
+    w: t.getUTCDay()
+  };
+}
+function bjDateStr(d = new Date()){
+  const p = bjParts(d);
+  return `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+}
+function bjTimeStr(d = new Date()){
+  const p = bjParts(d);
+  return `${pad(p.hh)}:${pad(p.mm)}:${pad(p.ss)}`;
+}
+function bjDateTimeStr(d = new Date()){
+  const p = bjParts(d);
+  return `${p.y}-${pad(p.m)}-${pad(p.d)} ${pad(p.hh)}:${pad(p.mm)}`;
+}
+function bjWeekStr(d = new Date()){
+  return '星期' + '日一二三四五六'[bjParts(d).w];
+}
+function msToNextBjMidnight(){
+  const bj = Date.now() + BJ_OFFSET;
+  const next = (Math.floor(bj / 86400000) + 1) * 86400000;
+  return next - bj;
+}
+
+/* =========================================================
+   数据层
+   ========================================================= */
+let state = { authorized: [], articles: [], nextId: 1 };
+let readStore = {};
+let histStore = {};
+let profiles = {};
+let lastProfileId = '';
+let currentUser = null;
+const expandedIds = new Set();
+let currentDay = bjDateStr();
+
+function loadAll(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
+    if(d){
+      state.authorized = Array.isArray(d.authorized) ? d.authorized : [];
+      state.articles   = Array.isArray(d.articles)   ? d.articles   : [];
+      state.nextId     = d.nextId || (state.articles.length + 1);
+    }
+    readStore = JSON.parse(localStorage.getItem(KEY_READ) || '{}') || {};
+    histStore = JSON.parse(localStorage.getItem(KEY_HIST) || '{}') || {};
+    profiles  = JSON.parse(localStorage.getItem(KEY_PROFILES) || '{}') || {};
+  }catch(e){ console.warn('本地数据解析失败', e); }
+  currentUser = localStorage.getItem(KEY_USER) || null;
+  lastProfileId = localStorage.getItem(KEY_LAST_PROFILE) || '';
+}
+function saveData(){ try{ localStorage.setItem(KEY_DATA, JSON.stringify(state)); }catch(e){} }
+function saveUser(){
+  if(currentUser) localStorage.setItem(KEY_USER, currentUser);
+  else localStorage.removeItem(KEY_USER);
+}
+function saveRead(){ try{ localStorage.setItem(KEY_READ, JSON.stringify(readStore)); }catch(e){} }
+function saveHist(){ try{ localStorage.setItem(KEY_HIST, JSON.stringify(histStore)); }catch(e){} }
+function saveProfiles(){ try{ localStorage.setItem(KEY_PROFILES, JSON.stringify(profiles)); }catch(e){} }
+function saveLastProfile(id){
+  lastProfileId = id;
+  try{ localStorage.setItem(KEY_LAST_PROFILE, id); }catch(e){}
+}
+
+/* ---------- 平台标识 ---------- */
+function getPlatformId(){
+  let id = null;
+  try{ id = localStorage.getItem(KEY_PLATFORM_ID); }catch(e){}
+  if(!id){
+    id = 'P-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    try{ localStorage.setItem(KEY_PLATFORM_ID, id); }catch(e){}
+  }
+  return id;
+}
+function getPlatforms(){
+  try{ return JSON.parse(localStorage.getItem(KEY_PLATFORMS) || '[]') || []; }
+  catch(e){ return []; }
+}
+function savePlatforms(list){
+  try{ localStorage.setItem(KEY_PLATFORMS, JSON.stringify(list)); }catch(e){}
+}
+function platformLabel(){
+  const ua = navigator.userAgent || '';
+  let b = '浏览器';
+  if(/Edg\//.test(ua)) b = 'Edge';
+  else if(/Chrome\//.test(ua)) b = 'Chrome';
+  else if(/Firefox\//.test(ua)) b = 'Firefox';
+  else if(/Safari\//.test(ua)) b = 'Safari';
+
+  let os = '未知系统';
+  if(/Windows/.test(ua)) os = 'Windows';
+  else if(/Mac OS X/.test(ua)) os = 'macOS';
+  else if(/Android/.test(ua)) os = 'Android';
+  else if(/iPhone|iPad/.test(ua)) os = 'iOS';
+  else if(/Linux/.test(ua)) os = 'Linux';
+  return b + ' · ' + os;
+}
+function ensureAdminPlatform(){
+  const pid = getPlatformId();
+  let list = getPlatforms();
+  const exist = list.find(p => p.id === pid);
+  if(exist){
+    exist.last = bjDateTimeStr();
+    savePlatforms(list);
+    return true;
+  }
+  if(list.length >= MAX_ADMIN_PLATFORMS) return false;
+  list.push({ id: pid, label: platformLabel(), last: bjDateTimeStr() });
+  savePlatforms(list);
+  return true;
+}
+function releasePlatform(){
+  const pid = getPlatformId();
+  savePlatforms(getPlatforms().filter(p => p.id !== pid));
+}
+
+/* =========================================================
+   权限
+   ========================================================= */
+const isSuperAdmin = id => id === SUPER_ADMIN_ID;
+const isAuthorized = id => !!id && state.authorized.includes(id);
+const canPublish   = id => !!id && (isSuperAdmin(id) || isAuthorized(id));
+const canViewAll   = id => isSuperAdmin(id);
+
+function roleName(){
+  if(!currentUser) return '游客';
+  if(isSuperAdmin(currentUser)) return '最高管理员';
+  if(isAuthorized(currentUser)) return '已授权发布者';
+  return '普通用户';
+}
+const userKey = () => currentUser || 'guest';
+
+/* =========================================================
+   每日已读 / 历史
+   ========================================================= */
+function isReadToday(articleId){
+  const uid = userKey(), day = bjDateStr();
+  return !!(readStore[uid] && readStore[uid][day] && readStore[uid][day][articleId]);
+}
+function markRead(article){
+  const uid = userKey(), day = bjDateStr();
+  readStore[uid] = readStore[uid] || {};
+  readStore[uid][day] = readStore[uid][day] || {};
+  if(readStore[uid][day][article.id]) return false;
+
+  readStore[uid][day][article.id] = Date.now();
+  const days = Object.keys(readStore[uid]).sort();
+  while(days.length > 7) delete readStore[uid][days.shift()];
+  saveRead();
+
+  const h = histStore[uid] = histStore[uid] || [];
+  h.unshift({
+    articleId: article.id,
+    title: article.title,
+    publisher: article.publisher,
+    readAt: bjDateTimeStr(),
+    date: article.date || ''
+  });
+  histStore[uid] = h.slice(0, 80);
+  saveHist();
+  return true;
+}
+
+/* =========================================================
+   DOM
+   ========================================================= */
+const el = {
+  curUserName: $('curUserName'), roleBadge: $('roleBadge'),
+  idInput: $('idInput'), loginBtn: $('loginBtn'), logoutBtn: $('logoutBtn'),
+  bjDate: $('bjDate'), bjClock: $('bjClock'), countdown: $('countdown'),
+  publishPanel: $('publishPanel'), publishTip: $('publishTip'),
+  artTitle: $('artTitle'), artContent: $('artContent'),
+  artVisibility: $('artVisibility'), publishBtn: $('publishBtn'),
+  artCount: $('artCount'), articleList: $('articleList'),
+  adminPanel: $('adminPanel'), authInput: $('authInput'),
+  authBtn: $('authBtn'), authList: $('authList'),
+  platformList: $('platformList'), platformCount: $('platformCount'),
+  histList: $('histList'), histCount: $('histCount'), clearHistBtn: $('clearHistBtn'),
+  btnDefault: $('btnDefault'), btnStop: $('btnStop'),
+  fileInput: $('fileInput'), fileAudio: $('fileAudio'),
+  musicStatus: $('musicStatus'), volRange: $('volRange'), volVal: $('volVal')
+};
+
+const overlay   = $('profileOverlay');
+const pIdInput  = $('pId');
+const pNameIn   = $('pName');
+const pAgeIn    = $('pAge');
+const pGenderIn = $('pGender');
+const pError    = $('pError');
+const pSubmit   = $('pSubmit');
+
+/* =========================================================
+   Toast
+   ========================================================= */
+let toastTimer = null;
+function toast(msg){
+  let t = $('toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function render(){
+  el.curUserName.textContent = currentUser || '游客';
+  el.roleBadge.textContent = roleName();
+
+  if(canPublish(currentUser)){
+    el.publishPanel.hidden = false;
+    el.publishTip.hidden = true;
+  }else{
+    el.publishPanel.hidden = true;
+    el.publishTip.hidden = false;
+    el.publishTip.innerHTML = currentUser
+      ? `你的编号 <b>${escapeHtml(currentUser)}</b> 暂无刊登权限。<br>如需发布文章，请联系最高管理员 <b>${SUPER_ADMIN_ID}</b> 进行授权。`
+      : `未登录。登录后若你的编号拥有权限，即可刊登文章。<br>最高管理员编号：<b>${SUPER_ADMIN_ID}</b>`;
+  }
+
+  el.adminPanel.hidden = !isSuperAdmin(currentUser);
+  if(isSuperAdmin(currentUser)){
+    renderAuthList();
+    renderPlatforms();
+  }
+
+  renderArticles();
+  renderHistory();
+}
+
+function renderAuthList(){
+  el.authList.innerHTML = '';
+  if(state.authorized.length === 0){
+    const p = document.createElement('div');
+    p.className = 'empty';
+    p.textContent = '暂无被授权的编号';
+    el.authList.appendChild(p);
+    return;
+  }
+  state.authorized.forEach(id => {
+    const row = document.createElement('div');
+    row.className = 'auth-item';
+
+    const span = document.createElement('span');
+    span.textContent = id;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn danger small';
+    btn.textContent = '取消授权';
+    btn.onclick = () => {
+      state.authorized = state.authorized.filter(x => x !== id);
+      saveData();
+      render();
+      toast('已取消授权：' + id);
+    };
+
+    row.append(span, btn);
+    el.authList.appendChild(row);
+  });
+}
+
+function renderPlatforms(){
+  const box = el.platformList;
+  box.innerHTML = '';
+  const pid = getPlatformId();
+  const list = getPlatforms();
+
+  el.platformCount.textContent = `已用 ${list.length}/${MAX_ADMIN_PLATFORMS}`;
+
+  if(list.length === 0){
+    const p = document.createElement('div');
+    p.className = 'empty';
+    p.style.padding = '10px 0';
+    p.textContent = '暂无平台记录';
+    box.appendChild(p);
+    return;
+  }
+
+  list.forEach(p => {
+    const isThis = p.id === pid;
+    const row = document.createElement('div');
+    row.className = 'auth-item';
+
+    const span = document.createElement('span');
+    span.innerHTML = (isThis ? '● 本机' : '○ 其他')
+      + ' · ' + escapeHtml(p.label)
+      + ' <span style="font-size:11px">' + escapeHtml(p.id.slice(0, 8)) + '</span>';
+
+    row.appendChild(span);
+
+    if(isThis){
+      const tag = document.createElement('span');
+      tag.style.fontSize = '11px';
+      tag.textContent = '当前平台';
+      row.appendChild(tag);
+    }else{
+      const btn = document.createElement('button');
+      btn.className = 'btn danger small';
+      btn.textContent = '释放';
+      btn.onclick = () => {
+        savePlatforms(getPlatforms().filter(x => x.id !== p.id));
+        render();
+        toast('已释放平台：' + p.label);
+      };
+      row.appendChild(btn);
+    }
+    box.appendChild(row);
+  });
+}
+
+function renderArticles(){
+  const list = el.articleList;
+  list.innerHTML = '';
+
+  const seeAll = canViewAll(currentUser);
+  const items = state.articles.filter(a => seeAll || a.visibility !== 'admin');
+
+  const readCount = items.filter(a => isReadToday(a.id)).length;
+  el.artCount.textContent = `共 ${items.length} 篇 · 今日已读 ${readCount} 篇`;
+
+  if(items.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '暂无文章';
+    list.appendChild(empty);
+    return;
+  }
+
+  items.forEach(a => {
+    const read   = isReadToday(a.id);
+    const isExp  = expandedIds.has(a.id);
+    const locked = a.visibility === 'admin';
+
+    const card = document.createElement('article');
+    card.className = 'card'
+      + (locked ? ' locked' : '')
+      + (isExp ? ' expanded' : '');
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+
+    const no = document.createElement('span');
+    no.className = 'no';
+    no.textContent = '编号 #' + a.id;
+
+    const pub = document.createElement('span');
+    pub.className = 'publisher';
+    pub.innerHTML = '发布者编号：<b>' + escapeHtml(a.publisher) + '</b>';
+
+    const vis = document.createElement('span');
+    vis.className = 'vis';
+    vis.textContent = locked ? '仅管理员可见' : '公开';
+
+    const time = document.createElement('span');
+    time.className = 'time';
+    time.textContent = (a.date || '') + ' ' + (a.time || '');
+
+    head.append(no, pub, vis, time);
+
+    const titleRow = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = a.title;
+    titleRow.appendChild(title);
+    if(!read){
+      const tag = document.createElement('span');
+      tag.className = 'new-tag';
+      tag.textContent = '未读';
+      titleRow.appendChild(tag);
+    }
+
+    const preview = document.createElement('div');
+    preview.className = 'card-preview';
+    preview.textContent = a.content.length > 60
+      ? a.content.slice(0, 60) + '……'
+      : (a.content || '（无正文）');
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    body.textContent = a.content || '（无正文）';
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const readBtn = document.createElement('button');
+    readBtn.className = 'btn small' + (isExp ? '' : ' primary');
+    readBtn.textContent = isExp ? '收起' : (read ? '再次阅读' : '阅读全文');
+    readBtn.onclick = () => {
+      if(expandedIds.has(a.id)){
+        expandedIds.delete(a.id);
+      }else{
+        expandedIds.add(a.id);
+        markRead(a);
+      }
+      render();
+    };
+    actions.appendChild(readBtn);
+
+    if(isSuperAdmin(currentUser)){
+      const del = document.createElement('button');
+      del.className = 'btn danger small';
+      del.textContent = '删除';
+      del.onclick = () => {
+        if(!confirm(`确定删除编号 #${a.id} 的文章《${a.title}》？`)) return;
+        state.articles = state.articles.filter(x => x.id !== a.id);
+        expandedIds.delete(a.id);
+        saveData();
+        render();
+        toast('文章已删除');
+      };
+      actions.appendChild(del);
+    }
+
+    card.append(head, titleRow, preview, body, actions);
+    list.appendChild(card);
+  });
+}
+
+function renderHistory(){
+  const list = el.histList;
+  list.innerHTML = '';
+  const h = histStore[userKey()] || [];
+
+  el.histCount.textContent = `共 ${h.length} 条`;
+  el.clearHistBtn.disabled = h.length === 0;
+
+  if(h.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '暂无阅读记录';
+    list.appendChild(empty);
+    return;
+  }
+
+  h.slice(0, 30).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'hist-item';
+
+    const t = document.createElement('div');
+    t.className = 't';
+    t.textContent = '#' + item.articleId + ' ' + item.title;
+
+    const m = document.createElement('div');
+    m.className = 'm';
+    m.innerHTML = `<span>发布者：${escapeHtml(item.publisher)}</span>`
+                + `<span>阅读于：${escapeHtml(item.readAt)}</span>`;
+
+    row.append(t, m);
+    list.appendChild(row);
+  });
+}
+
+/* =========================================================
+   每日刷新
+   ========================================================= */
+function updateDayBar(){
+  const now = new Date();
+  el.bjDate.textContent = `${bjDateStr(now)} ${bjWeekStr(now)}`;
+  el.bjClock.textContent = bjTimeStr(now);
+
+  const rest = msToNextBjMidnight();
+  const h = Math.floor(rest / 3600000);
+  const m = Math.floor(rest % 3600000 / 60000);
+  const s = Math.floor(rest % 60000 / 1000);
+  el.countdown.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+  const today = bjDateStr(now);
+  if(today !== currentDay){
+    currentDay = today;
+    onNewDay();
+  }
+}
+function onNewDay(){
+  expandedIds.clear();
+  render();
+  toast('北京时间 00:00 已刷新，文章已重置为未读。');
+}
+
+/* =========================================================
+   进入 / 登录
+   ========================================================= */
+function fillFromProfile(id){
+  const p = profiles[id];
+  if(p){
+    pNameIn.value = p.name || '';
+    pAgeIn.value  = p.age || '';
+    pGenderIn.value = p.gender || '';
+  }else{
+    pNameIn.value = '';
+    pAgeIn.value = '';
+    pGenderIn.value = '';
+  }
+}
+function openProfileModal(prefill){
+  const id = prefill || lastProfileId || '';
+  pIdInput.value = id;
+  fillFromProfile(id);
+  pError.textContent = '';
+  overlay.hidden = false;
+  setTimeout(() => pIdInput.focus(), 60);
+}
+
+function doEnter(id){
+  if(isSuperAdmin(id) && !ensureAdminPlatform()) return false;
+  if(isSuperAdmin(currentUser) && currentUser !== id) releasePlatform();
+  currentUser = id;
+  saveUser();
+  expandedIds.clear();
+  render();
+  return true;
+}
+
+function submitProfile(){
+  const id     = pIdInput.value.trim();
+  const name   = pNameIn.value.trim();
+  const age    = Number(pAgeIn.value);
+  const gender = pGenderIn.value;
+
+  pError.textContent = '';
+
+  if(!/^[0-9A-Za-z_-]{3,32}$/.test(id)){
+    pError.textContent = '编号格式：3-32 位数字 / 字母 / _ -';
+    return;
+  }
+  if(!name || name.length > 20){
+    pError.textContent = '请填写真实姓名（1-20 字）';
+    return;
+  }
+  if(!Number.isInteger(age) || age < 1 || age > 120){
+    pError.textContent = '请填写 1-120 之间的年龄';
+    return;
+  }
+  if(!gender){
+    pError.textContent = '请选择性别';
+    return;
+  }
+  if(isSuperAdmin(id) && !ensureAdminPlatform()){
+    pError.textContent =
+      `管理员最多登录 ${MAX_ADMIN_PLATFORMS} 个平台，当前已达上限。`
+      + '请先在本机「权限管理 → 登录平台」中释放其他平台。';
+    return;
+  }
+
+  profiles[id] = { name, age, gender, updatedAt: bjDateTimeStr() };
+  saveProfiles();
+  saveLastProfile(id);
+
+  if(!doEnter(id)){
+    pError.textContent = `管理员最多登录 ${MAX_ADMIN_PLATFORMS} 个平台，当前已达上限。`;
+    return;
+  }
+
+  overlay.hidden = true;
+  render();
+  toast('欢迎，' + name + '（' + id + '）');
+}
+
+function login(){
+  const v = el.idInput.value.trim();
+  if(!v){ toast('请输入编号'); return; }
+  if(!/^[0-9A-Za-z_-]{3,32}$/.test(v)){
+    toast('编号格式：3-32 位数字 / 字母 / _ -');
+    return;
+  }
+  if(profiles[v]){
+    if(doEnter(v)){
+      el.idInput.value = '';
+      saveLastProfile(v);
+      toast('已登录：' + v + '（' + roleName() + '）');
+    }else{
+      toast(`管理员最多登录 ${MAX_ADMIN_PLATFORMS} 个平台，已达上限`);
+    }
+  }else{
+    openProfileModal(v);
+  }
+}
+
+function logout(){
+  if(!currentUser){ toast('当前已是游客状态'); return; }
+  const old = currentUser;
+  if(isSuperAdmin(old)) releasePlatform();
+  currentUser = null;
+  saveUser();
+  expandedIds.clear();
+  render();
+  toast('已退出：' + old);
+}
+
+function authorize(){
+  const v = el.authInput.value.trim();
+  if(!v){ toast('请输入要授权的编号'); return; }
+  if(!/^[0-9A-Za-z_-]{3,32}$/.test(v)){ toast('编号格式不正确'); return; }
+  if(isSuperAdmin(v)){ toast('该编号本身就是最高管理员，无需授权'); return; }
+  if(state.authorized.includes(v)){ toast('该编号已在授权列表中'); return; }
+
+  state.authorized.push(v);
+  saveData();
+  el.authInput.value = '';
+  render();
+  toast('已授权：' + v);
+}
+
+/* =========================================================
+   发布文章
+   ========================================================= */
+function publish(){
+  if(!canPublish(currentUser)){ toast('你没有刊登权限'); return; }
+  const title = el.artTitle.value.trim();
+  const content = el.artContent.value.trim();
+  const visibility = el.artVisibility.value;
+
+  if(!title){ toast('请填写文章标题'); return; }
+  if(!content){ toast('请填写文章正文'); return; }
+
+  const now = new Date();
+  const article = {
+    id: state.nextId++,
+    title,
+    content,
+    publisher: currentUser,
+    visibility,
+    date: bjDateStr(now),
+    time: bjTimeStr(now).slice(0, 5)
+  };
+
+  state.articles.push(article);
+  saveData();
+
+  el.artTitle.value = '';
+  el.artContent.value = '';
+  el.artVisibility.value = 'public';
+
+  render();
+  toast(`已发布：编号 #${article.id}《${article.title}》`);
+}
+
+/* =========================================================
+   音乐
+   ========================================================= */
+let volume = 60;
+
+const Music = (function(){
+  let ctx = null, master = null, timer = null, step = 0, playing = false;
+
+  const melody = [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
+                  523.25, 587.33, 659.25, 523.25, 440.00, 523.25, 587.33, 523.25];
+  const bass   = [130.81, 146.83, 174.61, 196.00, 174.61, 146.83, 130.81, 146.83];
+
+  function ensure(){
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = volume / 100;
+      master.connect(ctx.destination);
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+  function note(freq, at, dur, type, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function tick(){
+    if(!playing || !ctx) return;
+    const t = ctx.currentTime + 0.06;
+    note(melody[step % melody.length], t, 0.55, 'triangle', 0.16);
+    if(step % 2 === 0){
+      note(bass[Math.floor(step / 2) % bass.length], t, 1.1, 'sine', 0.13);
+    }
+    step++;
+  }
+
+  return {
+    start(){
+      if(!ensure()){ toast('当前浏览器不支持音频合成'); return false; }
+      playing = true; step = 0;
+      clearInterval(timer);
+      timer = setInterval(tick, 340);
+      tick();
+      return true;
+    },
+    stop(){
+      playing = false;
+      clearInterval(timer);
+      timer = null;
+    },
+    setVolume(v){ if(master) master.gain.value = v / 100; },
+    get playing(){ return playing; }
+  };
+})();
+
+function stopAllMusic(){
+  Music.stop();
+  el.fileAudio.pause();
+  el.fileAudio.hidden = true;
+  el.musicStatus.textContent = '未播放';
+}
+function playDefault(){
+  el.fileAudio.pause();
+  el.fileAudio.hidden = true;
+  if(Music.start()){
+    el.musicStatus.textContent = '正在播放：默认轻音乐（合成，循环）';
+  }
+}
+
+/* =========================================================
+   事件绑定
+   ========================================================= */
+el.loginBtn.onclick = login;
+el.logoutBtn.onclick = logout;
+el.idInput.addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
+
+el.publishBtn.onclick = publish;
+el.authBtn.onclick = authorize;
+el.authInput.addEventListener('keydown', e => { if(e.key === 'Enter') authorize(); });
+
+el.clearHistBtn.onclick = () => {
+  if(!confirm('确定清空当前用户的阅读历史？')) return;
+  delete histStore[userKey()];
+  saveHist();
+  renderHistory();
+  toast('阅读历史已清空');
+};
+
+el.btnDefault.onclick = playDefault;
+el.btnStop.onclick = stopAllMusic;
+
+el.fileInput.onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  Music.stop();
+  el.fileAudio.src = URL.createObjectURL(f);
+  el.fileAudio.hidden = false;
+  el.fileAudio.volume = volume / 100;
+  el.fileAudio.play().catch(() => toast('播放失败，请重试'));
+  el.musicStatus.textContent = '正在播放：' + f.name;
+  e.target.value = '';
+};
+el.fileAudio.addEventListener('ended', () => {
+  el.musicStatus.textContent = '播放结束';
+});
+el.fileAudio.addEventListener('pause', () => {
+  if(!el.fileAudio.ended && el.fileAudio.src){
+    el.musicStatus.textContent = '已暂停：本地音乐';
+  }
+});
+el.volRange.oninput = e => {
+  volume = Number(e.target.value);
+  el.volVal.textContent = volume;
+  Music.setVolume(volume);
+  el.fileAudio.volume = volume / 100;
+};
+
+/* ---- 弹窗事件 ---- */
+pSubmit.onclick = submitProfile;
+[pIdInput, pNameIn, pAgeIn, pGenderIn].forEach(inp => {
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter') submitProfile(); });
+});
+pIdInput.addEventListener('input', () => fillFromProfile(pIdInput.value.trim()));
+
+/* =========================================================
+   启动
+   ========================================================= */
+function init(){
+  loadAll();
+  currentDay = bjDateStr();
+  render();
+  updateDayBar();
+  setInterval(updateDayBar, 1000);
+
+  if(!localStorage.getItem(KEY_DATA)) saveData();
+
+  openProfileModal(currentUser || lastProfileId);
+}
+init();
+</script>
+</body>
+</html>
